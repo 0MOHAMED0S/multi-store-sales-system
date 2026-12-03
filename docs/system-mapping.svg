@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 740" width="1220" height="740" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <filter id="cardShadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect width="1220" height="740" rx="12" fill="#f8fafc"/>
+  <rect x="1" y="1" width="1218" height="738" rx="12" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="20" y="16" width="1180" height="44" rx="8" fill="#0f172a"/>
+  <text x="36" y="43" fill="#ffffff" font-size="15" font-weight="700" letter-spacing="0.3">ATOMIC TRANSACTION, LOCK ORDERING &amp; MULTI-INSTANCE IDEMPOTENCY MAPPING</text>
+
+  <!-- ================= TOP SECTION: DUAL INSTANCE -> REQUEST PIPELINE ================= -->
+  <!-- Clients & Dual App Instances -->
+  <g transform="translate(24,80)" filter="url(#cardShadow)">
+    <rect width="230" height="225" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect width="230" height="32" rx="8" fill="#1e293b"/>
+    <text x="115" y="21" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1. Dual App Instances</text>
+
+    <rect x="14" y="46" width="202" height="48" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="115" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">Instance #1 (:8001)</text>
+    <text x="115" y="83" text-anchor="middle" font-size="10" fill="#1e40af">POST /api/sales (Apache MPM)</text>
+
+    <rect x="14" y="106" width="202" height="48" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="115" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">Instance #2 (:8002)</text>
+    <text x="115" y="143" text-anchor="middle" font-size="10" fill="#1e40af">POST /api/sales (Apache MPM)</text>
+
+    <rect x="14" y="166" width="202" height="44" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="115" y="185" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">60 Concurrent Requests</text>
+    <text x="115" y="200" text-anchor="middle" font-size="9.5" fill="#64748b">20 Keys x 3 + Reordered Items</text>
+  </g>
+
+  <!-- Middleware & Validation -->
+  <g transform="translate(294,80)" filter="url(#cardShadow)">
+    <rect width="250" height="225" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect width="250" height="32" rx="8" fill="#334155"/>
+    <text x="125" y="21" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2. Auth &amp; Request Guards</text>
+
+    <rect x="14" y="44" width="222" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="24" y="60" font-size="10.5" font-weight="700" fill="#0f172a">BearerTokenGuard (auth:api)</text>
+    <text x="24" y="73" font-size="9.5" fill="#64748b">SHA-256 lookup; throttled last_used_at</text>
+
+    <rect x="14" y="88" width="222" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="24" y="104" font-size="10.5" font-weight="700" fill="#0f172a">EnsureActiveStoreEmployee</text>
+    <text x="24" y="117" font-size="9.5" fill="#64748b">Resolves store strictly from user-&gt;store</text>
+
+    <rect x="14" y="132" width="222" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="24" y="148" font-size="10.5" font-weight="700" fill="#0f172a">RequireIdempotencyKey</text>
+    <text x="24" y="161" font-size="9.5" fill="#64748b">Header required (&lt;=128 chars) or 400</text>
+
+    <rect x="14" y="176" width="222" height="36" rx="5" fill="#fef3c7" stroke="#fcd34d"/>
+    <text x="24" y="192" font-size="10.5" font-weight="700" fill="#92400e">StoreSaleRequest</text>
+    <text x="24" y="205" font-size="9.5" fill="#92400e">Prohibits store_id; distinct items[]</text>
+  </g>
+
+  <!-- Canonicalization & Fast Path -->
+  <g transform="translate(584,80)" filter="url(#cardShadow)">
+    <rect width="270" height="225" rx="8" fill="#ffffff" stroke="#a855f7"/>
+    <rect width="270" height="32" rx="8" fill="#6b21a8"/>
+    <text x="135" y="21" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">3. Canonicalize &amp; Idempotency</text>
+
+    <rect x="14" y="44" width="242" height="44" rx="5" fill="#faf5ff" stroke="#d8b4fe"/>
+    <text x="24" y="61" font-size="10.5" font-weight="700" fill="#581c87">Canonicalize &amp; Hash Payload</text>
+    <text x="24" y="76" font-size="9.5" fill="#6b21a8">["p2","p1"] -&gt; sort -&gt; ["p1","p2"] -&gt; sha256</text>
+
+    <rect x="14" y="98" width="242" height="46" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="24" y="115" font-size="10.5" font-weight="700" fill="#0f172a">Fast-Path Read (idempotency_keys)</text>
+    <text x="24" y="130" font-size="8.8" fill="#64748b">WHERE store_id=? AND key=? AND invoice_id!=NULL</text>
+
+    <rect x="14" y="156" width="115" height="54" rx="5" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="71" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">Hash Matches</text>
+    <text x="71" y="191" text-anchor="middle" font-size="9.5" fill="#047857">200 OK Replay</text>
+    <text x="71" y="203" text-anchor="middle" font-size="9" fill="#047857">Same Invoice #</text>
+
+    <rect x="141" y="156" width="115" height="54" rx="5" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="198" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">Hash Differs</text>
+    <text x="198" y="191" text-anchor="middle" font-size="9.5" fill="#b91c1c">409 Conflict</text>
+    <text x="198" y="203" text-anchor="middle" font-size="9" fill="#b91c1c">Different Pieces</text>
+  </g>
+
+  <!-- Deadlock Retry & Outcomes -->
+  <g transform="translate(894,80)" filter="url(#cardShadow)">
+    <rect width="302" height="225" rx="8" fill="#ffffff" stroke="#0284c7"/>
+    <rect width="302" height="32" rx="8" fill="#0369a1"/>
+    <text x="151" y="21" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">4. Concurrency &amp; Outcome Mapping</text>
+
+    <rect x="14" y="44" width="274" height="50" rx="5" fill="#f0f9ff" stroke="#7dd3fc"/>
+    <text x="24" y="61" font-size="10.5" font-weight="700" fill="#0c4a6e">runWithDeadlockRetry (max 8 attempts)</text>
+    <text x="24" y="75" font-size="9" fill="#0369a1">Jittered backoff on SQLSTATE 40001 / 1213 / 1205</text>
+    <text x="24" y="88" font-size="9" fill="#0369a1">1062 Unique -&gt; IdempotencyRace -&gt; Replay/409</text>
+
+    <rect x="14" y="104" width="274" height="50" rx="5" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="24" y="121" font-size="10.5" font-weight="700" fill="#065f46">COMMIT -&gt; 201 Created (Idempotency-Replayed: false)</text>
+    <text x="24" y="136" font-size="9.5" fill="#047857">Invoice + Items + Sold Pieces + Movement + Idemp Key</text>
+    <text x="24" y="148" font-size="9.5" fill="#047857">all persisted atomically in MariaDB</text>
+
+    <rect x="14" y="164" width="274" height="48" rx="5" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="24" y="181" font-size="10.5" font-weight="700" fill="#991b1b">ANY FAILURE -&gt; Full ACID ROLLBACK</text>
+    <text x="24" y="196" font-size="9.5" fill="#b91c1c">409 Sold (p1 kept available) | 422 Treasury Frozen</text>
+    <text x="24" y="207" font-size="9" fill="#b91c1c">Idempotency slot deleted -&gt; same key retries cleanly</text>
+  </g>
+
+  <!-- Arrows between top cards -->
+  <line x1="254" y1="192" x2="294" y2="192" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="544" y1="192" x2="584" y2="192" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="854" y1="192" x2="894" y2="192" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ================= BOTTOM SECTION: SINGLE DB::TRANSACTION + LOCK HIERARCHY ================= -->
+  <rect x="24" y="330" width="1172" height="390" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="24" y="330" width="1172" height="34" rx="8" fill="#0f172a"/>
+  <text x="42" y="352" fill="#ffffff" font-size="13" font-weight="700">INSIDE DB::transaction() — STRICT LOCK ACQUISITION ORDER (ZERO DEADLOCKS) &amp; ATOMIC WRITES</text>
+
+  <!-- Step boxes inside transaction (2 rows x 4 columns) -->
+  <!-- Row 1 -->
+  <g transform="translate(46,384)">
+    <rect width="260" height="122" rx="8" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+    <rect width="260" height="26" rx="6" fill="#7e22ce"/>
+    <text x="12" y="17" fill="#ffffff" font-size="11" font-weight="700">LOCK 1: idempotency_keys</text>
+    <text x="12" y="45" font-size="10.5" font-weight="700" fill="#581c87">INSERT (store_id, key, hash)</text>
+    <text x="12" y="63" font-size="9.5" fill="#475569">• Acquires InnoDB X-lock on row</text>
+    <text x="12" y="78" font-size="9.5" fill="#475569">• Avoids gap-lock deadlock</text>
+    <text x="12" y="93" font-size="9.5" fill="#475569">• Concurrent same key blocks here</text>
+    <text x="12" y="108" font-size="9.5" font-weight="600" fill="#7e22ce">On Commit -&gt; 1062 triggers replay</text>
+  </g>
+
+  <g transform="translate(338,384)">
+    <rect width="260" height="122" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+    <rect width="260" height="26" rx="6" fill="#b45309"/>
+    <text x="12" y="17" fill="#ffffff" font-size="11" font-weight="700">LOCK 2: pieces (ORDER BY id)</text>
+    <text x="12" y="45" font-size="10.5" font-weight="700" fill="#78350f">SELECT ... FOR UPDATE</text>
+    <text x="12" y="63" font-size="9.5" fill="#475569">• Scoped strictly to store_id</text>
+    <text x="12" y="78" font-size="9.5" fill="#475569">• Always locks p1 before p2</text>
+    <text x="12" y="93" font-size="9.5" fill="#dc2626">• Missing piece -&gt; 422 ROLLBACK</text>
+    <text x="12" y="108" font-size="9.5" fill="#dc2626">• Any status != available -&gt; 409</text>
+  </g>
+
+  <g transform="translate(630,384)">
+    <rect width="260" height="122" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+    <rect width="260" height="26" rx="6" fill="#3730a3"/>
+    <text x="12" y="17" fill="#ffffff" font-size="11" font-weight="700">LOCK 3: stores (Sequence)</text>
+    <text x="12" y="45" font-size="10.5" font-weight="700" fill="#312e81">SELECT ... FOR UPDATE</text>
+    <text x="12" y="63" font-size="9.5" fill="#475569">• Sums price via bcadd(..., 2)</text>
+    <text x="12" y="78" font-size="9.5" fill="#475569">• Increments last_invoice_seq</text>
+    <text x="12" y="93" font-size="9.5" fill="#475569">• Formats INV-A-000001 / INV-B</text>
+    <text x="12" y="108" font-size="9.5" font-weight="600" fill="#3730a3">Zero sequence gaps on rollback</text>
+  </g>
+
+  <g transform="translate(922,384)">
+    <rect width="250" height="122" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+    <rect width="250" height="26" rx="6" fill="#0369a1"/>
+    <text x="12" y="17" fill="#ffffff" font-size="11" font-weight="700">WRITE 4: Invoice + Items + Sold</text>
+    <text x="12" y="45" font-size="10.5" font-weight="700" fill="#0c4a6e">SQL Writes (Uncommitted)</text>
+    <text x="12" y="63" font-size="9.5" fill="#475569">• INSERT invoices (total=30000.00)</text>
+    <text x="12" y="78" font-size="9.5" fill="#475569">• INSERT invoice_items (UQ piece_id)</text>
+    <text x="12" y="93" font-size="9.5" fill="#475569">• UPDATE pieces SET status='sold'</text>
+    <text x="12" y="108" font-size="9.5" font-weight="600" fill="#0369a1">Still inside open DB transaction</text>
+  </g>
+
+  <!-- Row 1 Arrows -->
+  <line x1="306" y1="445" x2="338" y2="445" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="598" y1="445" x2="630" y2="445" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="890" y1="445" x2="922" y2="445" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Row 2 -->
+  <g transform="translate(922,546)">
+    <rect width="250" height="146" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <rect width="250" height="26" rx="6" fill="#047857"/>
+    <text x="12" y="17" fill="#ffffff" font-size="11" font-weight="700">LOCK 5: TreasuryService</text>
+    <text x="12" y="45" font-size="10.5" font-weight="700" fill="#065f46">SELECT treasuries FOR UPDATE</text>
+    <text x="12" y="63" font-size="9.5" fill="#475569">• Check treasury-&gt;isActive()</text>
+    <text x="12" y="78" font-size="9.5" fill="#475569">• Update balance (+30000.00)</text>
+    <text x="12" y="93" font-size="9.5" fill="#475569">• INSERT treasury_movements</text>
+    <rect x="10" y="105" width="230" height="32" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="125" y="119" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b">If Frozen / Exception Here:</text>
+    <text x="125" y="131" text-anchor="middle" font-size="9" fill="#b91c1c">Steps 1-4 ALL Roll Back!</text>
+  </g>
+
+  <g transform="translate(520,546)">
+    <rect width="340" height="146" rx="8" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
+    <rect width="340" height="26" rx="6" fill="#6d28d9"/>
+    <text x="12" y="17" fill="#ffffff" font-size="11" font-weight="700">FINALIZE 6: Complete Idempotency Record</text>
+    <text x="12" y="46" font-size="10.5" font-weight="700" fill="#4c1d95">UPDATE idempotency_keys</text>
+    <text x="12" y="64" font-size="9.5" fill="#475569">• Sets invoice_id, response_status = 201, response_body</text>
+    <text x="12" y="80" font-size="9.5" fill="#475569">• Persisted permanently in MariaDB inside same TX</text>
+    <text x="12" y="96" font-size="9.5" fill="#475569">• Survives server stop/restart across all instances</text>
+    <text x="12" y="114" font-size="9.5" font-weight="600" fill="#6d28d9">• Same key later (even reordered items) -&gt; 200 OK replay</text>
+    <text x="12" y="130" font-size="9.5" font-weight="600" fill="#6d28d9">• Same key in Store B -&gt; separate row (store_id = B)</text>
+  </g>
+
+  <g transform="translate(46,546)">
+    <rect width="414" height="146" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+    <rect width="414" height="26" rx="6" fill="#059669"/>
+    <text x="12" y="17" fill="#ffffff" font-size="11.5" font-weight="700">COMMIT 7: ACID Guarantee &amp; Post-Commit State</text>
+    <text x="12" y="48" font-size="10.5" font-weight="700" fill="#065f46">Single Atomic MariaDB COMMIT:</text>
+    <text x="12" y="66" font-size="9.5" fill="#1e293b">1. Exactly 1 Invoice (e.g. INV-A-000001, total = 30000.00 EGP)</text>
+    <text x="12" y="82" font-size="9.5" fill="#1e293b">2. Exactly 2 Invoice Items (p1 = 12000.00, p2 = 18000.00)</text>
+    <text x="12" y="98" font-size="9.5" fill="#1e293b">3. Store A p1 &amp; p2 -&gt; sold | Store B p1 &amp; p2 -&gt; untouched available</text>
+    <text x="12" y="114" font-size="9.5" fill="#1e293b">4. Exactly 1 Treasury Movement (+30000.00) &amp; balance = 30000.00</text>
+    <text x="12" y="130" font-size="9.5" fill="#065f46" font-weight="700">5. Blocked duplicates wake up -&gt; catch 1062 -&gt; replay 200 OK!</text>
+  </g>
+
+  <!-- Vertical connector Row 1 -> Row 2 + Row 2 right-to-left arrows -->
+  <line x1="1047" y1="506" x2="1047" y2="546" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="922" y1="619" x2="860" y2="619" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>
+  <line x1="520" y1="619" x2="460" y2="619" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+</svg>

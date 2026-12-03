@@ -1,0 +1,271 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 820" width="1220" height="820" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="many-end" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M1,2 L15,8 L1,14 M15,2 L15,14 M6,2 L6,14" fill="none" stroke="#475569" stroke-width="1.6"/>
+    </marker>
+    <marker id="one-bar" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <path d="M8,1 L8,13 M12,1 L12,13" fill="none" stroke="#475569" stroke-width="1.8"/>
+    </marker>
+    <marker id="zero-one" viewBox="0 0 20 14" refX="19" refY="7" markerWidth="14" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="6" cy="7" r="3.6" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+      <path d="M15,1 L15,13" fill="none" stroke="#475569" stroke-width="1.8"/>
+    </marker>
+    <marker id="many-indigo" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M1,2 L15,8 L1,14 M15,2 L15,14 M6,2 L6,14" fill="none" stroke="#4f46e5" stroke-width="1.6"/>
+    </marker>
+    <marker id="one-indigo" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <path d="M8,1 L8,13 M12,1 L12,13" fill="none" stroke="#4f46e5" stroke-width="1.8"/>
+    </marker>
+    <marker id="zero-one-indigo" viewBox="0 0 20 14" refX="19" refY="7" markerWidth="14" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="6" cy="7" r="3.6" fill="#ffffff" stroke="#4f46e5" stroke-width="1.6"/>
+      <path d="M15,1 L15,13" fill="none" stroke="#4f46e5" stroke-width="1.8"/>
+    </marker>
+  </defs>
+
+  <rect width="1220" height="820" rx="12" fill="#f8fafc"/>
+  <rect x="1" y="1" width="1218" height="818" rx="12" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1" fill="#e2e8f0"/>
+  </pattern>
+  <rect width="1220" height="820" rx="12" fill="url(#dots)" opacity="0.65"/>
+
+  <!-- Title & Legend Bar -->
+  <rect x="20" y="14" width="1180" height="44" rx="8" fill="#0f172a"/>
+  <text x="36" y="41" fill="#ffffff" font-size="14.5" font-weight="700" letter-spacing="0.3">ENTITY-RELATIONSHIP DIAGRAM (MariaDB 10.4 InnoDB — Multi-Store Atomic POS)</text>
+  <g font-size="11" font-weight="600">
+    <rect x="750" y="25" width="32" height="20" rx="4" fill="#fef3c7"/><text x="758" y="39" fill="#92400e">PK</text>
+    <rect x="790" y="25" width="32" height="20" rx="4" fill="#dbeafe"/><text x="798" y="39" fill="#1e40af">FK</text>
+    <rect x="830" y="25" width="34" height="20" rx="4" fill="#ede9fe"/><text x="837" y="39" fill="#5b21b6">UQ</text>
+    <rect x="872" y="25" width="36" height="20" rx="4" fill="#dcfce7"/><text x="879" y="39" fill="#166534">IDX</text>
+    <text x="922" y="39" fill="#cbd5e1">Solid = Primary FK | Dashed = Audit / Replay FK</text>
+  </g>
+
+  <!-- ==================== CONNECTOR PATHS ==================== -->
+  <g fill="none" stroke-width="1.7" stroke-linejoin="round">
+    <path d="M446,122 L352,122" stroke="#475569" marker-start="url(#one-bar)" marker-end="url(#many-end)"/>
+    <rect x="378" y="109" width="44" height="15" rx="3" fill="#f8fafc"/>
+    <text x="400" y="120" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">store_id</text>
+
+    <path d="M184,296 L184,344" stroke="#475569" marker-start="url(#one-bar)" marker-end="url(#many-end)"/>
+    <rect x="159" y="311" width="50" height="15" rx="3" fill="#f8fafc"/>
+    <text x="184" y="322" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">user_id</text>
+
+    <path d="M774,122 L868,122" stroke="#475569" marker-start="url(#one-bar)" marker-end="url(#many-end)"/>
+    <rect x="798" y="109" width="46" height="15" rx="3" fill="#f8fafc"/>
+    <text x="821" y="120" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">store_id</text>
+
+    <path d="M610,256 L610,308" stroke="#4f46e5" marker-start="url(#one-indigo)" marker-end="url(#many-indigo)"/>
+    <rect x="586" y="274" width="48" height="15" rx="3" fill="#f8fafc"/>
+    <text x="610" y="285" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f46e5">store_id</text>
+
+    <path d="M352,188 L398,188 L398,378 L446,378" stroke="#475569" marker-start="url(#one-bar)" marker-end="url(#many-end)"/>
+    <rect x="364" y="274" width="66" height="15" rx="3" fill="#f8fafc"/>
+    <text x="397" y="285" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">employee_id</text>
+
+    <path d="M774,380 L868,380" stroke="#4f46e5" marker-start="url(#one-indigo)" marker-end="url(#many-indigo)"/>
+    <rect x="794" y="367" width="54" height="15" rx="3" fill="#f8fafc"/>
+    <text x="821" y="378" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f46e5">invoice_id</text>
+
+    <path d="M1032,296 L1032,336" stroke="#4f46e5" marker-start="url(#one-indigo)" marker-end="url(#zero-one-indigo)"/>
+    <rect x="984" y="308" width="96" height="15" rx="3" fill="#f8fafc"/>
+    <text x="1032" y="319" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f46e5">piece_id (1:0..1)</text>
+
+    <path d="M446,158 L374,158 L374,622 L352,622" stroke="#475569" marker-start="url(#one-bar)" marker-end="url(#many-end)"/>
+    <rect x="352" y="544" width="44" height="15" rx="3" fill="#f8fafc"/>
+    <text x="374" y="555" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">store_id</text>
+
+    <path d="M446,458 L416,458 L416,668 L352,668" stroke="#64748b" stroke-dasharray="5,3" marker-start="url(#one-bar)" marker-end="url(#zero-one)"/>
+    <rect x="370" y="655" width="54" height="15" rx="3" fill="#f8fafc"/>
+    <text x="397" y="666" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">invoice_id?</text>
+
+    <path d="M774,158 L800,158 L800,636 L774,636" stroke="#4f46e5" marker-start="url(#one-indigo)" marker-end="url(#one-indigo)"/>
+    <rect x="772" y="525" width="58" height="15" rx="3" fill="#f8fafc"/>
+    <text x="801" y="536" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f46e5">store_id (1:1)</text>
+
+    <path d="M774,672 L868,672" stroke="#4f46e5" marker-start="url(#one-indigo)" marker-end="url(#many-indigo)"/>
+    <rect x="790" y="659" width="62" height="15" rx="3" fill="#f8fafc"/>
+    <text x="821" y="670" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f46e5">treasury_id</text>
+
+    <path d="M774,470 L824,470 L824,626 L868,626" stroke="#4f46e5" marker-start="url(#one-indigo)" marker-end="url(#zero-one-indigo)"/>
+    <rect x="796" y="566" width="56" height="15" rx="3" fill="#f8fafc"/>
+    <text x="824" y="577" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f46e5">invoice_id</text>
+  </g>
+
+  <!-- ==================== ENTITY BOXES ==================== -->
+
+  <!-- 1. USERS -->
+  <g transform="translate(24,74)" filter="url(#shadow)">
+    <rect width="328" height="222" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h312 a8,8 0 0,1 8,8 v26 h-328 z" fill="#1e293b"/>
+    <text x="14" y="22" fill="#ffffff" font-size="13" font-weight="700">users (employees)</text>
+    <text x="314" y="22" text-anchor="end" fill="#94a3b8" font-size="10" font-weight="600">AUTH &amp; TENANT</text>
+    <g font-size="10.5" fill="#1e293b">
+      <text x="12" y="52" font-weight="700">id</text><text x="162" y="52" font-size="10" fill="#64748b">bigint unsigned</text><rect x="292" y="40" width="24" height="15" rx="3" fill="#fef3c7"/><text x="297" y="51" font-size="9" font-weight="700" fill="#92400e">PK</text>
+      <text x="12" y="72" font-weight="600">store_id</text><text x="162" y="72" font-size="10" fill="#64748b">bigint? · restrict</text><rect x="292" y="60" width="24" height="15" rx="3" fill="#dbeafe"/><text x="297" y="71" font-size="9" font-weight="700" fill="#1e40af">FK</text>
+      <text x="12" y="92">employee_code</text><text x="162" y="92" font-size="10" fill="#64748b">varchar(32)?</text><rect x="290" y="80" width="26" height="15" rx="3" fill="#ede9fe"/><text x="295" y="91" font-size="9" font-weight="700" fill="#5b21b6">UQ</text>
+      <text x="12" y="112">name</text><text x="162" y="112" font-size="10" fill="#64748b">varchar(255)</text>
+      <text x="12" y="132">email</text><text x="162" y="132" font-size="10" fill="#64748b">varchar(255)</text><rect x="290" y="120" width="26" height="15" rx="3" fill="#ede9fe"/><text x="295" y="131" font-size="9" font-weight="700" fill="#5b21b6">UQ</text>
+      <text x="12" y="152">password</text><text x="162" y="152" font-size="10" fill="#64748b">varchar(255)</text>
+      <text x="12" y="172">role</text><text x="162" y="172" font-size="10" fill="#64748b">varchar(32) [cashier]</text>
+      <text x="12" y="192">is_active</text><text x="162" y="192" font-size="10" fill="#64748b">boolean [true]</text>
+      <line x1="10" y1="201" x2="318" y2="201" stroke="#f1f5f9"/>
+      <text x="12" y="215" font-size="9.5" fill="#64748b">Resolves store_id strictly from authenticated employee</text>
+    </g>
+  </g>
+
+  <!-- 2. API_TOKENS -->
+  <g transform="translate(24,344)" filter="url(#shadow)">
+    <rect width="328" height="186" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h312 a8,8 0 0,1 8,8 v26 h-328 z" fill="#334155"/>
+    <text x="14" y="22" fill="#ffffff" font-size="13" font-weight="700">api_tokens</text>
+    <text x="314" y="22" text-anchor="end" fill="#94a3b8" font-size="10" font-weight="600">STATELESS AUTH</text>
+    <g font-size="10.5" fill="#1e293b">
+      <text x="12" y="52" font-weight="700">id</text><text x="162" y="52" font-size="10" fill="#64748b">bigint unsigned</text><rect x="292" y="40" width="24" height="15" rx="3" fill="#fef3c7"/><text x="297" y="51" font-size="9" font-weight="700" fill="#92400e">PK</text>
+      <text x="12" y="72" font-weight="600">user_id</text><text x="162" y="72" font-size="10" fill="#64748b">bigint · cascade</text><rect x="292" y="60" width="24" height="15" rx="3" fill="#dbeafe"/><text x="297" y="71" font-size="9" font-weight="700" fill="#1e40af">FK</text>
+      <text x="12" y="92">name</text><text x="162" y="92" font-size="10" fill="#64748b">varchar(100)</text>
+      <text x="12" y="112">token (sha256)</text><text x="162" y="112" font-size="10" fill="#64748b">varchar(64)</text><rect x="290" y="100" width="26" height="15" rx="3" fill="#ede9fe"/><text x="295" y="111" font-size="9" font-weight="700" fill="#5b21b6">UQ</text>
+      <text x="12" y="132">abilities</text><text x="162" y="132" font-size="10" fill="#64748b">json?</text>
+      <text x="12" y="152">last_used_at / expires_at</text><text x="162" y="152" font-size="10" fill="#64748b">timestamp?</text><rect x="288" y="140" width="28" height="15" rx="3" fill="#dcfce7"/><text x="293" y="151" font-size="9" font-weight="700" fill="#166534">IDX</text>
+      <line x1="10" y1="163" x2="318" y2="163" stroke="#f1f5f9"/>
+      <text x="12" y="177" font-size="9.5" fill="#64748b">Shared across all app instances; throttled last_used_at</text>
+    </g>
+  </g>
+
+  <!-- 3. IDEMPOTENCY_KEYS -->
+  <g transform="translate(24,562)" filter="url(#shadow)">
+    <rect width="328" height="232" rx="8" fill="#ffffff" stroke="#a855f7" stroke-width="1.4"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h312 a8,8 0 0,1 8,8 v26 h-328 z" fill="#6b21a8"/>
+    <text x="14" y="22" fill="#ffffff" font-size="13" font-weight="700">idempotency_keys</text>
+    <text x="314" y="22" text-anchor="end" fill="#e9d5ff" font-size="10" font-weight="600">REPLAY &amp; 409 GUARD</text>
+    <g font-size="10.5" fill="#1e293b">
+      <text x="12" y="52" font-weight="700">id</text><text x="150" y="52" font-size="10" fill="#64748b">bigint unsigned</text><rect x="292" y="40" width="24" height="15" rx="3" fill="#fef3c7"/><text x="297" y="51" font-size="9" font-weight="700" fill="#92400e">PK</text>
+      <text x="12" y="72" font-weight="600">store_id</text><text x="150" y="72" font-size="10" fill="#64748b">bigint · cascade</text><rect x="254" y="60" width="26" height="15" rx="3" fill="#dbeafe"/><text x="259" y="71" font-size="9" font-weight="700" fill="#1e40af">FK</text><rect x="284" y="60" width="32" height="15" rx="3" fill="#ede9fe"/><text x="288" y="71" font-size="9" font-weight="700" fill="#5b21b6">UQ1</text>
+      <text x="12" y="92" font-weight="600">idempotency_key</text><text x="150" y="92" font-size="10" fill="#64748b">varchar(128)</text><rect x="284" y="80" width="32" height="15" rx="3" fill="#ede9fe"/><text x="288" y="91" font-size="9" font-weight="700" fill="#5b21b6">UQ1</text>
+      <text x="12" y="112">request_hash</text><text x="150" y="112" font-size="10" fill="#64748b">varchar(64) sha256</text>
+      <text x="12" y="132" font-weight="600">invoice_id</text><text x="150" y="132" font-size="10" fill="#64748b">bigint? · cascade</text><rect x="292" y="120" width="24" height="15" rx="3" fill="#dbeafe"/><text x="297" y="131" font-size="9" font-weight="700" fill="#1e40af">FK</text>
+      <text x="12" y="152">response_status</text><text x="150" y="152" font-size="10" fill="#64748b">smallint unsigned?</text>
+      <text x="12" y="172">response_body</text><text x="150" y="172" font-size="10" fill="#64748b">json?</text>
+      <text x="12" y="192">created_at / updated_at</text><text x="150" y="192" font-size="10" fill="#64748b">timestamps</text>
+      <line x1="10" y1="204" x2="318" y2="204" stroke="#f1f5f9"/>
+      <text x="12" y="219" font-size="9.5" fill="#6b21a8" font-weight="600">UQ1(store_id, idempotency_key) -&gt; same key valid in Store B</text>
+    </g>
+  </g>
+
+  <!-- 4. STORES -->
+  <g transform="translate(446,74)" filter="url(#shadow)">
+    <rect width="328" height="182" rx="8" fill="#ffffff" stroke="#4f46e5" stroke-width="1.4"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h312 a8,8 0 0,1 8,8 v26 h-328 z" fill="#3730a3"/>
+    <text x="14" y="22" fill="#ffffff" font-size="13" font-weight="700">stores</text>
+    <text x="314" y="22" text-anchor="end" fill="#c7d2fe" font-size="10" font-weight="600">TENANT ROOT</text>
+    <g font-size="10.5" fill="#1e293b">
+      <text x="12" y="52" font-weight="700">id</text><text x="162" y="52" font-size="10" fill="#64748b">bigint unsigned</text><rect x="292" y="40" width="24" height="15" rx="3" fill="#fef3c7"/><text x="297" y="51" font-size="9" font-weight="700" fill="#92400e">PK</text>
+      <text x="12" y="72" font-weight="600">code</text><text x="162" y="72" font-size="10" fill="#64748b">varchar(32) [a, b]</text><rect x="290" y="60" width="26" height="15" rx="3" fill="#ede9fe"/><text x="295" y="71" font-size="9" font-weight="700" fill="#5b21b6">UQ</text>
+      <text x="12" y="92">name</text><text x="162" y="92" font-size="10" fill="#64748b">varchar(120)</text>
+      <text x="12" y="112">currency</text><text x="162" y="112" font-size="10" fill="#64748b">varchar(3) [EGP]</text>
+      <text x="12" y="132" font-weight="600">last_invoice_seq</text><text x="162" y="132" font-size="10" fill="#64748b">bigint unsigned [0]</text>
+      <text x="12" y="152">is_active</text><text x="162" y="152" font-size="10" fill="#64748b">boolean [true]</text>
+      <line x1="10" y1="162" x2="318" y2="162" stroke="#f1f5f9"/>
+      <text x="12" y="175" font-size="9.5" fill="#3730a3" font-weight="600">Locked FOR UPDATE to generate INV-{CODE}-000001</text>
+    </g>
+  </g>
+
+  <!-- 5. INVOICES -->
+  <g transform="translate(446,308)" filter="url(#shadow)">
+    <rect width="328" height="218" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h312 a8,8 0 0,1 8,8 v26 h-328 z" fill="#0369a1"/>
+    <text x="14" y="22" fill="#ffffff" font-size="13" font-weight="700">invoices</text>
+    <text x="314" y="22" text-anchor="end" fill="#bae6fd" font-size="10" font-weight="600">SALES HEADER</text>
+    <g font-size="10.5" fill="#1e293b">
+      <text x="12" y="52" font-weight="700">id</text><text x="150" y="52" font-size="10" fill="#64748b">bigint unsigned</text><rect x="292" y="40" width="24" height="15" rx="3" fill="#fef3c7"/><text x="297" y="51" font-size="9" font-weight="700" fill="#92400e">PK</text>
+      <text x="12" y="72" font-weight="600">store_id</text><text x="150" y="72" font-size="10" fill="#64748b">bigint · restrict</text><rect x="254" y="60" width="26" height="15" rx="3" fill="#dbeafe"/><text x="259" y="71" font-size="9" font-weight="700" fill="#1e40af">FK</text><rect x="284" y="60" width="32" height="15" rx="3" fill="#ede9fe"/><text x="288" y="71" font-size="9" font-weight="700" fill="#5b21b6">UQ1</text>
+      <text x="12" y="92" font-weight="600">employee_id</text><text x="150" y="92" font-size="10" fill="#64748b">bigint · restrict</text><rect x="292" y="80" width="24" height="15" rx="3" fill="#dbeafe"/><text x="297" y="91" font-size="9" font-weight="700" fill="#1e40af">FK</text>
+      <text x="12" y="112" font-weight="600">invoice_number</text><text x="150" y="112" font-size="10" fill="#64748b">varchar(64)</text><rect x="284" y="100" width="32" height="15" rx="3" fill="#ede9fe"/><text x="288" y="111" font-size="9" font-weight="700" fill="#5b21b6">UQ1</text>
+      <text x="12" y="132">status / currency</text><text x="150" y="132" font-size="10" fill="#64748b">paid / EGP</text>
+      <text x="12" y="152">subtotal / total</text><text x="150" y="152" font-size="10" fill="#64748b">decimal(12,2)</text>
+      <text x="12" y="172">items_count</text><text x="150" y="172" font-size="10" fill="#64748b">int unsigned</text>
+      <text x="12" y="192">issued_at</text><text x="150" y="192" font-size="10" fill="#64748b">timestamp</text><rect x="288" y="180" width="28" height="15" rx="3" fill="#dcfce7"/><text x="293" y="191" font-size="9" font-weight="700" fill="#166534">IDX</text>
+      <line x1="10" y1="201" x2="318" y2="201" stroke="#f1f5f9"/>
+      <text x="12" y="213" font-size="9.5" fill="#0369a1" font-weight="600">IDX(store_id, issued_at) | Isolated per store</text>
+    </g>
+  </g>
+
+  <!-- 6. TREASURIES -->
+  <g transform="translate(446,592)" filter="url(#shadow)">
+    <rect width="328" height="176" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h312 a8,8 0 0,1 8,8 v26 h-328 z" fill="#047857"/>
+    <text x="14" y="22" fill="#ffffff" font-size="13" font-weight="700">treasuries</text>
+    <text x="314" y="22" text-anchor="end" fill="#a7f3d0" font-size="10" font-weight="600">CASHBOX (1:1)</text>
+    <g font-size="10.5" fill="#1e293b">
+      <text x="12" y="52" font-weight="700">id</text><text x="150" y="52" font-size="10" fill="#64748b">bigint unsigned</text><rect x="292" y="40" width="24" height="15" rx="3" fill="#fef3c7"/><text x="297" y="51" font-size="9" font-weight="700" fill="#92400e">PK</text>
+      <text x="12" y="72" font-weight="600">store_id</text><text x="150" y="72" font-size="10" fill="#64748b">bigint · cascade</text><rect x="254" y="60" width="26" height="15" rx="3" fill="#dbeafe"/><text x="259" y="71" font-size="9" font-weight="700" fill="#1e40af">FK</text><rect x="288" y="60" width="28" height="15" rx="3" fill="#ede9fe"/><text x="293" y="71" font-size="9" font-weight="700" fill="#5b21b6">UQ</text>
+      <text x="12" y="92">name / currency</text><text x="150" y="92" font-size="10" fill="#64748b">varchar(120) / EGP</text>
+      <text x="12" y="112" font-weight="600">balance</text><text x="150" y="112" font-size="10" fill="#64748b">decimal(14,2) [0.00]</text>
+      <text x="12" y="132" font-weight="600">status</text><text x="150" y="132" font-size="10" fill="#64748b">active | frozen</text>
+      <line x1="10" y1="146" x2="318" y2="146" stroke="#f1f5f9"/>
+      <text x="12" y="162" font-size="9.5" fill="#047857" font-weight="600">Locked FOR UPDATE; status=frozen triggers full TX rollback</text>
+    </g>
+  </g>
+
+  <!-- 7. PIECES -->
+  <g transform="translate(868,74)" filter="url(#shadow)">
+    <rect width="328" height="222" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h312 a8,8 0 0,1 8,8 v26 h-328 z" fill="#b45309"/>
+    <text x="14" y="22" fill="#ffffff" font-size="13" font-weight="700">pieces</text>
+    <text x="314" y="22" text-anchor="end" fill="#fde68a" font-size="10" font-weight="600">INVENTORY</text>
+    <g font-size="10.5" fill="#1e293b">
+      <text x="12" y="52" font-weight="700">id</text><text x="150" y="52" font-size="10" fill="#64748b">bigint unsigned</text><rect x="292" y="40" width="24" height="15" rx="3" fill="#fef3c7"/><text x="297" y="51" font-size="9" font-weight="700" fill="#92400e">PK</text>
+      <text x="12" y="72" font-weight="600">store_id</text><text x="150" y="72" font-size="10" fill="#64748b">bigint · cascade</text><rect x="254" y="60" width="26" height="15" rx="3" fill="#dbeafe"/><text x="259" y="71" font-size="9" font-weight="700" fill="#1e40af">FK</text><rect x="284" y="60" width="32" height="15" rx="3" fill="#ede9fe"/><text x="288" y="71" font-size="9" font-weight="700" fill="#5b21b6">UQ1</text>
+      <text x="12" y="92" font-weight="600">code</text><text x="150" y="92" font-size="10" fill="#64748b">varchar(64) [p1, p2]</text><rect x="284" y="80" width="32" height="15" rx="3" fill="#ede9fe"/><text x="288" y="91" font-size="9" font-weight="700" fill="#5b21b6">UQ1</text>
+      <text x="12" y="112">name / description</text><text x="150" y="112" font-size="10" fill="#64748b">varchar(150) / text?</text>
+      <text x="12" y="132" font-weight="600">price</text><text x="150" y="132" font-size="10" fill="#64748b">decimal(12,2)</text>
+      <text x="12" y="152" font-weight="600">status</text><text x="150" y="152" font-size="10" fill="#64748b">available | sold</text><rect x="288" y="140" width="28" height="15" rx="3" fill="#dcfce7"/><text x="293" y="151" font-size="9" font-weight="700" fill="#166534">IDX</text>
+      <text x="12" y="172">sold_at</text><text x="150" y="172" font-size="10" fill="#64748b">timestamp?</text>
+      <text x="12" y="192">created_at / updated_at</text><text x="150" y="192" font-size="10" fill="#64748b">timestamps</text>
+      <line x1="10" y1="201" x2="318" y2="201" stroke="#f1f5f9"/>
+      <text x="12" y="213" font-size="9.5" fill="#b45309" font-weight="600">Locked ORDER BY id ASC FOR UPDATE to prevent deadlocks</text>
+    </g>
+  </g>
+
+  <!-- 8. INVOICE_ITEMS -->
+  <g transform="translate(868,336)" filter="url(#shadow)">
+    <rect width="328" height="216" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h312 a8,8 0 0,1 8,8 v26 h-328 z" fill="#0284c7"/>
+    <text x="14" y="22" fill="#ffffff" font-size="13" font-weight="700">invoice_items</text>
+    <text x="314" y="22" text-anchor="end" fill="#e0f2fe" font-size="10" font-weight="600">LINE ITEMS</text>
+    <g font-size="10.5" fill="#1e293b">
+      <text x="12" y="52" font-weight="700">id</text><text x="154" y="52" font-size="10" fill="#64748b">bigint unsigned</text><rect x="292" y="40" width="24" height="15" rx="3" fill="#fef3c7"/><text x="297" y="51" font-size="9" font-weight="700" fill="#92400e">PK</text>
+      <text x="12" y="72" font-weight="600">invoice_id</text><text x="154" y="72" font-size="10" fill="#64748b">bigint · cascade</text><rect x="254" y="60" width="26" height="15" rx="3" fill="#dbeafe"/><text x="259" y="71" font-size="9" font-weight="700" fill="#1e40af">FK</text><rect x="284" y="60" width="32" height="15" rx="3" fill="#ede9fe"/><text x="288" y="71" font-size="9" font-weight="700" fill="#5b21b6">UQ2</text>
+      <text x="12" y="92">store_id</text><text x="154" y="92" font-size="10" fill="#64748b">bigint · restrict</text><rect x="292" y="80" width="24" height="15" rx="3" fill="#dbeafe"/><text x="297" y="91" font-size="9" font-weight="700" fill="#1e40af">FK</text>
+      <text x="12" y="112" font-weight="600">piece_id</text><text x="154" y="112" font-size="10" fill="#64748b">bigint · restrict</text><rect x="254" y="100" width="26" height="15" rx="3" fill="#dbeafe"/><text x="259" y="111" font-size="9" font-weight="700" fill="#1e40af">FK</text><rect x="284" y="100" width="32" height="15" rx="3" fill="#ede9fe"/><text x="288" y="111" font-size="9" font-weight="700" fill="#5b21b6">UQ1</text>
+      <text x="12" y="132">piece_code / name</text><text x="154" y="132" font-size="10" fill="#64748b">snapshot strings</text>
+      <text x="12" y="152">unit_price / line_total</text><text x="154" y="152" font-size="10" fill="#64748b">decimal(12,2)</text>
+      <text x="12" y="172">quantity</text><text x="154" y="172" font-size="10" fill="#64748b">int unsigned [1]</text>
+      <line x1="10" y1="184" x2="318" y2="184" stroke="#f1f5f9"/>
+      <text x="12" y="200" font-size="9.5" fill="#0369a1" font-weight="600">UQ1(piece_id) enforces 1 piece sold once at DB level</text>
+    </g>
+  </g>
+
+  <!-- 9. TREASURY_MOVEMENTS -->
+  <g transform="translate(868,582)" filter="url(#shadow)">
+    <rect width="328" height="218" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <path d="M0,8 a8,8 0 0,1 8,-8 h312 a8,8 0 0,1 8,8 v26 h-328 z" fill="#059669"/>
+    <text x="14" y="22" fill="#ffffff" font-size="13" font-weight="700">treasury_movements</text>
+    <text x="314" y="22" text-anchor="end" fill="#d1fae5" font-size="10" font-weight="600">IMMUTABLE LEDGER</text>
+    <g font-size="10.5" fill="#1e293b">
+      <text x="12" y="52" font-weight="700">id</text><text x="154" y="52" font-size="10" fill="#64748b">bigint unsigned</text><rect x="292" y="40" width="24" height="15" rx="3" fill="#fef3c7"/><text x="297" y="51" font-size="9" font-weight="700" fill="#92400e">PK</text>
+      <text x="12" y="72" font-weight="600">treasury_id</text><text x="154" y="72" font-size="10" fill="#64748b">bigint · restrict</text><rect x="292" y="60" width="24" height="15" rx="3" fill="#dbeafe"/><text x="297" y="71" font-size="9" font-weight="700" fill="#1e40af">FK</text>
+      <text x="12" y="92">store_id / employee_id</text><text x="154" y="92" font-size="10" fill="#64748b">bigint · restrict</text><rect x="292" y="80" width="24" height="15" rx="3" fill="#dbeafe"/><text x="297" y="91" font-size="9" font-weight="700" fill="#1e40af">FK</text>
+      <text x="12" y="112" font-weight="600">invoice_id</text><text x="154" y="112" font-size="10" fill="#64748b">bigint · restrict</text><rect x="254" y="100" width="26" height="15" rx="3" fill="#dbeafe"/><text x="259" y="111" font-size="9" font-weight="700" fill="#1e40af">FK</text><rect x="284" y="100" width="32" height="15" rx="3" fill="#ede9fe"/><text x="288" y="111" font-size="9" font-weight="700" fill="#5b21b6">UQ1</text>
+      <text x="12" y="132">direction / type</text><text x="154" y="132" font-size="10" fill="#64748b">in / sale</text><rect x="284" y="120" width="32" height="15" rx="3" fill="#ede9fe"/><text x="288" y="131" font-size="9" font-weight="700" fill="#5b21b6">UQ1</text>
+      <text x="12" y="152" font-weight="600">amount</text><text x="154" y="152" font-size="10" fill="#64748b">decimal(12,2)</text>
+      <text x="12" y="172">balance_before / after</text><text x="154" y="172" font-size="10" fill="#64748b">decimal(14,2)</text>
+      <text x="12" y="192">recorded_at</text><text x="154" y="192" font-size="10" fill="#64748b">timestamp</text><rect x="288" y="180" width="28" height="15" rx="3" fill="#dcfce7"/><text x="293" y="191" font-size="9" font-weight="700" fill="#166534">IDX</text>
+      <line x1="10" y1="200" x2="318" y2="200" stroke="#f1f5f9"/>
+      <text x="12" y="212" font-size="9.5" fill="#047857" font-weight="600">UQ1(invoice_id, type) -&gt; max 1 sale movement per invoice</text>
+    </g>
+  </g>
+</svg>
