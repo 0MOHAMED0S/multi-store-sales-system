@@ -1,6 +1,6 @@
 # Multi-Store Atomic POS Sales API
 
-A production-grade **Laravel 12 + MariaDB (InnoDB)** REST API implementing atomic multi-store piece sales, strict tenant isolation, database-backed cross-instance idempotency, deadlock-free pessimistic locking, and full transactional rollback/recovery.
+> A production-grade **Laravel 12 + MariaDB (InnoDB)** REST API implementing atomic multi-store piece sales, strict tenant isolation, database-backed cross-instance idempotency, deadlock-free pessimistic locking, and full transactional rollback/recovery.
 
 ---
 
@@ -19,7 +19,7 @@ A production-grade **Laravel 12 + MariaDB (InnoDB)** REST API implementing atomi
 
 ## Documentation & Visual Diagrams
 
-All architectural diagrams, database schemas, and developer API docs are included in [`docs/`](docs/):
+All architectural diagrams, database schemas, and developer API docs are stored in [`docs/`](docs/):
 
 | Artifact | Purpose |
 | --- | --- |
@@ -28,6 +28,14 @@ All architectural diagrams, database schemas, and developer API docs are include
 | [`docs/POS_ERD_and_Database_Schema.pdf`](docs/POS_ERD_and_Database_Schema.pdf) | 6-page database reference: vector ERD, all 15 foreign key relationships, column-by-column table specs, migrations, and enums |
 | [`docs/erd-diagram.svg`](docs/erd-diagram.svg) | Standalone vector Crow's-foot Entity-Relationship Diagram |
 | [`docs/system-mapping.svg`](docs/system-mapping.svg) | Standalone vector transaction pipeline, lock hierarchy, and dual-instance idempotency flow |
+
+### Entity-Relationship Diagram
+
+![Entity-Relationship Diagram](docs/erd-diagram.svg)
+
+### Atomic Transaction & Lock Ordering Flow
+
+![Atomic Transaction and Lock Ordering Mapping](docs/system-mapping.svg)
 
 ---
 
@@ -53,18 +61,18 @@ All architectural diagrams, database schemas, and developer API docs are include
      7. Saves `invoice_id`, `response_status`, and `response_body` on the `idempotency_keys` record.
 
 4. **Complete Rollback & Retry After Treasury Failure**:
-   - If [`TreasuryService`](app/Services/TreasuryService.php) throws [`TreasuryUnavailableException`](app/Exceptions/TreasuryUnavailableException.php) (e.g., `treasuries.status === 'frozen'`) or any runtime/DB exception **after** `invoices`, `invoice_items`, and `pieces` were already written inside the open transaction, Laravel rolls back every SQL write—**including the `idempotency_keys` claim and `last_invoice_seq` increment**.
+   - If [`TreasuryService`](app/Services/TreasuryService.php) throws [`TreasuryUnavailableException`](app/Exceptions/TreasuryUnavailableException.php) (e.g., `treasuries.status === 'frozen'`) or any runtime/DB exception **after** `invoices`, `invoice_items`, and `pieces` were already written inside the open transaction, Laravel rolls back every SQL write, **including the `idempotency_keys` claim and `last_invoice_seq` increment**.
    - Once the treasury issue is resolved (`active`), resending the exact same request with the **exact same `Idempotency-Key`** succeeds (`201 Created`).
 
 5. **Order-Independent, Store-Scoped & Restart-Persistent Idempotency**:
    - Piece codes are trimmed, lowercased, and sorted (`["p2", "p1"]` canonicalizes identically to `["p1", "p2"]`) before computing the SHA-256 `request_hash`.
-   - Replaying the same `Idempotency-Key` with the same canonical piece set returns HTTP `200 OK` (`Idempotency-Replayed: true`) with the identical invoice and `invoice_number`—across concurrent instances and full server restarts.
+   - Replaying the same `Idempotency-Key` with the same canonical piece set returns HTTP `200 OK` (`Idempotency-Replayed: true`) with the identical invoice and `invoice_number` across concurrent instances and full server restarts.
    - Reusing the same `Idempotency-Key` in the same store with different pieces returns `409 Conflict` (`IDEMPOTENCY_CONFLICT`).
    - Because uniqueness is `UNIQUE(store_id, idempotency_key)`, the same key works independently in Store `b`.
 
 6. **Deadlock-Free Concurrency Control**:
    - **INSERT-first idempotency claim**: Avoids the classic InnoDB `SELECT ... FOR UPDATE` gap-lock deadlock on non-existent rows. Concurrent requests with the same key block at the unique index insert; once the leader commits, followers catch `UniqueConstraintViolationException`, roll back their empty transaction, and replay (or return `409` on payload mismatch).
-   - **Global lock order**: `idempotency_keys` → `pieces (ORDER BY id ASC)` → `stores` → `treasuries`, eliminating lock-inversion cycles (e.g. `["p2", "p1"]` vs `["p1", "p2"]` or `["p1", "p2"]` vs `["p2"]`).
+   - **Global lock order**: `idempotency_keys` -> `pieces (ORDER BY id ASC)` -> `stores` -> `treasuries`, eliminating lock-inversion cycles (e.g. `["p2", "p1"]` vs `["p1", "p2"]` or `["p1", "p2"]` vs `["p2"]`).
    - **Transient lock retry**: `SaleService::runWithDeadlockRetry()` retries up to `8` times with jittered backoff on SQLSTATE `40001` and MySQL/MariaDB codes `1213` / `1205`.
    - **Stateless auth without contention**: [`BearerTokenGuard`](app/Auth/BearerTokenGuard.php) authenticates via SHA-256 hashed rows in `api_tokens` and throttles `last_used_at` updates to once every 5 minutes to avoid row-lock contention under request bursts.
 
@@ -74,57 +82,57 @@ All architectural diagrams, database schemas, and developer API docs are include
 
 ```text
 app/
-├── Auth/
-│   └── BearerTokenGuard.php                  # Stateless SHA-256 Bearer guard with throttled last_used_at
-├── Console/Commands/
-│   └── SetTreasuryStatusCommand.php          # CLI: php artisan pos:treasury {storeCode} {active|frozen}
-├── DTOs/
-│   └── SaleResult.php                        # Readonly result DTO (Invoice + replayed flag)
-├── Enums/
-│   ├── EmployeeRole.php                      # cashier | manager
-│   ├── InvoiceStatus.php                     # paid
-│   ├── PieceStatus.php                       # available | sold
-│   ├── TreasuryMovementDirection.php         # in | out
-│   ├── TreasuryMovementType.php              # sale
-│   └── TreasuryStatus.php                    # active | frozen
-├── Exceptions/
-│   ├── DomainException.php                   # JSON-rendering base domain exception
-│   ├── IdempotencyConflictException.php      # 409 IDEMPOTENCY_CONFLICT
-│   ├── IdempotencyRaceException.php          # Internal concurrent-insert signal for clean rollback
-│   ├── PieceAlreadySoldException.php         # 409 PIECE_ALREADY_SOLD
-│   ├── PieceNotFoundException.php            # 422 PIECE_NOT_FOUND
-│   ├── StoreAccessException.php              # 403 STORE_ACCESS_DENIED
-│   └── TreasuryUnavailableException.php      # 422 TREASURY_UNAVAILABLE
-├── Http/
-│   ├── Controllers/Api/
-│   │   ├── AuthController.php                # login, me, logout
-│   │   ├── InvoiceController.php             # store-scoped index & show
-│   │   ├── PieceController.php               # store-scoped index & show
-│   │   ├── SaleController.php                # atomic idempotent POST /api/sales
-│   │   └── TreasuryController.php            # show, movements, manager-only updateStatus
-│   ├── Middleware/
-│   │   ├── EnsureActiveStoreEmployee.php     # Validates active employee + active assigned store
-│   │   └── RequireIdempotencyKey.php         # Enforces Idempotency-Key header (<= 128 chars)
-│   ├── Requests/
-│   │   ├── LoginRequest.php
-│   │   ├── StoreSaleRequest.php              # Prohibits store_id/store_code; validates distinct items[]
-│   │   └── UpdateTreasuryStatusRequest.php   # Restricts treasury status updates to manager role
-│   └── Resources/                            # Employee, Invoice, InvoiceItem, Piece, Store, Treasury, Movement
-├── Models/                                   # Store, User, ApiToken, Piece, Invoice, InvoiceItem, Treasury, TreasuryMovement, IdempotencyKey
-├── Providers/AppServiceProvider.php          # Registers 'api_token' guard + container request refresh hook
-└── Services/
-    ├── SaleService.php                       # Core atomic sale, idempotency & locking engine
-    └── TreasuryService.php                   # Locked balance update & immutable movement writer
+|-- Auth/
+|   `-- BearerTokenGuard.php                  # Stateless SHA-256 Bearer guard with throttled last_used_at
+|-- Console/Commands/
+|   `-- SetTreasuryStatusCommand.php          # CLI: php artisan pos:treasury {storeCode} {active|frozen}
+|-- DTOs/
+|   `-- SaleResult.php                        # Readonly result DTO (Invoice + replayed flag)
+|-- Enums/
+|   |-- EmployeeRole.php                      # cashier | manager
+|   |-- InvoiceStatus.php                     # paid
+|   |-- PieceStatus.php                       # available | sold
+|   |-- TreasuryMovementDirection.php         # in | out
+|   |-- TreasuryMovementType.php              # sale
+|   `-- TreasuryStatus.php                    # active | frozen
+|-- Exceptions/
+|   |-- DomainException.php                   # JSON-rendering base domain exception
+|   |-- IdempotencyConflictException.php      # 409 IDEMPOTENCY_CONFLICT
+|   |-- IdempotencyRaceException.php          # Internal concurrent-insert signal for clean rollback
+|   |-- PieceAlreadySoldException.php         # 409 PIECE_ALREADY_SOLD
+|   |-- PieceNotFoundException.php            # 422 PIECE_NOT_FOUND
+|   |-- StoreAccessException.php              # 403 STORE_ACCESS_DENIED
+|   `-- TreasuryUnavailableException.php      # 422 TREASURY_UNAVAILABLE
+|-- Http/
+|   |-- Controllers/Api/
+|   |   |-- AuthController.php                # login, me, logout
+|   |   |-- InvoiceController.php             # store-scoped index & show
+|   |   |-- PieceController.php               # store-scoped index & show
+|   |   |-- SaleController.php                # atomic idempotent POST /api/sales
+|   |   `-- TreasuryController.php            # show, movements, manager-only updateStatus
+|   |-- Middleware/
+|   |   |-- EnsureActiveStoreEmployee.php     # Validates active employee + active assigned store
+|   |   `-- RequireIdempotencyKey.php         # Enforces Idempotency-Key header (<= 128 chars)
+|   |-- Requests/
+|   |   |-- LoginRequest.php
+|   |   |-- StoreSaleRequest.php              # Prohibits store_id/store_code; validates distinct items[]
+|   |   `-- UpdateTreasuryStatusRequest.php   # Restricts treasury status updates to manager role
+|   `-- Resources/                            # Employee, Invoice, InvoiceItem, Piece, Store, Treasury, Movement
+|-- Models/                                   # Store, User, ApiToken, Piece, Invoice, InvoiceItem, Treasury, TreasuryMovement, IdempotencyKey
+|-- Providers/AppServiceProvider.php          # Registers 'api_token' guard + container request refresh hook
+`-- Services/
+    |-- SaleService.php                       # Core atomic sale, idempotency & locking engine
+    `-- TreasuryService.php                   # Locked balance update & immutable movement writer
 database/
-├── factories/                                # StoreFactory, UserFactory, PieceFactory, TreasuryFactory
-├── migrations/                               # 0001_01_01_* + 2026_12_02_000001..000009
-└── seeders/                                  # DatabaseSeeder, StoreSeeder, PieceSeeder, EmployeeSeeder
+|-- factories/                                # StoreFactory, UserFactory, PieceFactory, TreasuryFactory
+|-- migrations/                               # 0001_01_01_* + 2026_12_02_000001..000009
+`-- seeders/                                  # DatabaseSeeder, StoreSeeder, PieceSeeder, EmployeeSeeder
 docs/                                         # PDFs & standalone vector SVGs
 routes/api.php                                # 11 REST API routes
 scripts/verify_concurrency.php                # Live dual-Apache + MariaDB + 60-OS-process concurrency harness
 tests/
-├── Unit/SaleServiceUnitTest.php
-└── Feature/SaleApiTest.php
+|-- Unit/SaleServiceUnitTest.php
+`-- Feature/SaleApiTest.php
 ```
 
 ---
@@ -148,6 +156,7 @@ tests/
 ## Setup & Seeded Fixtures
 
 ### Requirements
+
 - PHP `^8.2` with `pdo_mysql`, `pdo_sqlite`, `bcmath`, `curl`, `mbstring`, `openssl`
 - MariaDB `10.4+` or MySQL `8.0+` (InnoDB)
 - Composer
@@ -155,6 +164,7 @@ tests/
 ### Installation & Database Migration
 
 1. Configure `.env` (defaults already target local MariaDB/MySQL):
+
    ```dotenv
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
@@ -163,12 +173,16 @@ tests/
    DB_USERNAME=root
    DB_PASSWORD=
    ```
-2. Install dependencies & create database `task1` if not created yet:
+
+2. Install dependencies & ensure database `task1` exists:
+
    ```bash
    composer install
    php artisan key:generate
    ```
+
 3. Run all migrations and seeders (all seeders are idempotent):
+
    ```bash
    php artisan migrate:fresh --seed
    ```
@@ -176,8 +190,8 @@ tests/
 ### Seeded Data Summary
 
 - **Stores & Treasuries** ([`StoreSeeder`](database/seeders/StoreSeeder.php)):
-  - `a` (`Store A`) — `Main Cashbox - Store A`, balance `0.00` EGP, status `active`
-  - `b` (`Store B`) — `Main Cashbox - Store B`, balance `0.00` EGP, status `active`
+  - `a` (`Store A`) - `Main Cashbox - Store A`, balance `0.00` EGP, status `active`
+  - `b` (`Store B`) - `Main Cashbox - Store B`, balance `0.00` EGP, status `active`
 - **Pieces** ([`PieceSeeder`](database/seeders/PieceSeeder.php)):
   - Both Store `a` and Store `b` receive `p1` (`12000.00` EGP, `available`) and `p2` (`18000.00` EGP, `available`).
 - **Employees & Local/Testing Dev Tokens** ([`EmployeeSeeder`](database/seeders/EmployeeSeeder.php), password for all accounts: `password`):
@@ -212,6 +226,7 @@ tests/
 ### cURL Examples
 
 **1. Execute Sale in Store A (`p1` + `p2` = `30000.00` EGP):**
+
 ```bash
 curl -X POST http://127.0.0.1:8000/api/sales \
   -H "Accept: application/json" \
@@ -222,6 +237,7 @@ curl -X POST http://127.0.0.1:8000/api/sales \
 ```
 
 **2. Replay Same Key with Reordered Pieces (returns `200 OK` & identical `invoice_number`):**
+
 ```bash
 curl -X POST http://127.0.0.1:8000/api/sales \
   -H "Accept: application/json" \
@@ -232,6 +248,7 @@ curl -X POST http://127.0.0.1:8000/api/sales \
 ```
 
 **3. Reuse Same Key with Different Pieces (returns `409 IDEMPOTENCY_CONFLICT`):**
+
 ```bash
 curl -X POST http://127.0.0.1:8000/api/sales \
   -H "Accept: application/json" \
@@ -242,6 +259,7 @@ curl -X POST http://127.0.0.1:8000/api/sales \
 ```
 
 **4. Reuse Same Key Independently in Store B (returns `201 Created`, `INV-B-000001`):**
+
 ```bash
 curl -X POST http://127.0.0.1:8000/api/sales \
   -H "Accept: application/json" \
@@ -252,6 +270,7 @@ curl -X POST http://127.0.0.1:8000/api/sales \
 ```
 
 **5. Simulate Treasury Failure, Verify Rollback, Recover & Retry Same Key:**
+
 ```bash
 # Freeze Store A treasury (via manager API or Artisan CLI)
 php artisan pos:treasury a frozen
@@ -287,29 +306,32 @@ php artisan pos:treasury a active
 ## Testing & 60-Request Concurrency Verification
 
 ### 1. Code Formatting (Laravel Pint)
+
 ```bash
 php vendor/bin/pint --test
 ```
 
 ### 2. PHPUnit Unit & Feature Suite (`16 tests, 145 assertions`)
+
 ```bash
 php artisan test
 ```
-- **[`SaleServiceUnitTest`](tests/Unit/SaleServiceUnitTest.php)**: Verifies piece-code canonicalization/hashing and simulates a `RuntimeException` inside `TreasuryService::recordSaleMovement()` **after** `Invoice`, `InvoiceItem`, and `sold` `Piece` updates have already executed inside the DB transaction—proving 100% rollback and successful same-key retry.
+
+- **[`SaleServiceUnitTest`](tests/Unit/SaleServiceUnitTest.php)**: Verifies piece-code canonicalization/hashing and simulates a `RuntimeException` inside `TreasuryService::recordSaleMovement()` **after** `Invoice`, `InvoiceItem`, and `sold` `Piece` updates have already executed inside the DB transaction, proving 100% rollback and successful same-key retry.
 - **[`SaleApiTest`](tests/Feature/SaleApiTest.php)**: Covers single-transaction sales, store-spoofing rejection, reordered idempotent replays, `409` payload conflicts, Store `b` same-key reuse, strict invoice/piece/treasury isolation, `["p2"]` vs `["p1", "p2"]` keeping `p1` available, frozen-treasury rollback & recovery, post-restart replay (`forgetScopedInstances` + `forgetGuards`), login/logout, and validation edges.
 
 ### 3. Live Dual-Instance & MariaDB 60-Request Concurrency Harness
+
 ```bash
 php scripts/verify_concurrency.php
 ```
+
 This end-to-end script executes directly against MariaDB (`task1`) and two separate multi-threaded HTTP instances (`apache-mpm-winnt` with `ThreadsPerChild 64` on ports `8001` & `8002` on Windows, or `PHP_CLI_SERVER_WORKERS=32` on Unix):
 
-1. **Dual-Instance 60-Request HTTP Burst**: Fires 60 simultaneous `curl_multi` requests (20 distinct keys × 3 requests each, distributed across ports `8001` & `8002` with shuffled `["p2", "p1"]` ordering). Verifies **1 invoice** (`INV-A-000001`), **1 treasury movement** (`30000.00`), balance `30000.00`, `3 × 2xx` replays for the winning key, and `57 × 409` responses.
+1. **Dual-Instance 60-Request HTTP Burst**: Fires 60 simultaneous `curl_multi` requests (20 distinct keys x 3 requests each, distributed across ports `8001` & `8002` with shuffled `["p2", "p1"]` ordering). Verifies **1 invoice** (`INV-A-000001`), **1 treasury movement** (`30000.00`), balance `30000.00`, `3 x 2xx` replays for the winning key, and `57 x 409` responses.
 2. **Replay vs Payload Conflict**: Replays winning key with `["p2", "p1"]` (`200`) and tests `["p1"]` (`409 IDEMPOTENCY_CONFLICT`).
 3. **Cross-Store Key Reuse & Invoice Isolation**: Executes the same winning key in Store `b` (`201`, `INV-B-000001`) and confirms `GET /api/invoices` & `GET /api/invoices/{id}` isolate stores (`404` across stores).
 4. **Full Server Stop & Restart Persistence**: Terminates both server processes, boots fresh instances on `8001` & `8002`, resends the winning key, and verifies `200 OK` with the identical `invoice_number`.
 5. **Concurrent `["p1", "p2"]` vs `["p2"]` Races**: Runs 5 concurrent rounds across both instances and verifies `p1` remains `available` whenever `["p2"]` wins.
 6. **Treasury Failure Rollback & Same-Key Recovery**: Freezes Store `a` treasury (`422`), verifies 0 invoices/items/movements/idempotency rows remain, reactivates treasury, and verifies retrying the exact same key succeeds (`30000.00`).
-7. **60-OS-Process Parallel Burst**: Spawns 60 simultaneous PHP worker processes synchronized on a barrier file hitting MariaDB concurrently (20 keys × 3), verifying 1 invoice, 1 treasury movement (`30000.00`), `3 × 2xx`, `57 × 409`, and `0` errors/deadlocks, then resets the DB cleanly via `php artisan migrate:fresh --seed`.
-#   m u l t i - s t o r e - s a l e s - s y s t e m  
- 
+7. **60-OS-Process Parallel Burst**: Spawns 60 simultaneous PHP worker processes synchronized on a barrier file hitting MariaDB concurrently (20 keys x 3), verifying 1 invoice, 1 treasury movement (`30000.00`), `3 x 2xx`, `57 x 409`, and `0` errors/deadlocks, then resets the DB cleanly via `php artisan migrate:fresh --seed`.
